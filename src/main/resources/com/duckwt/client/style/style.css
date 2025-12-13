@@ -1,0 +1,86 @@
+/* DuckStream - Dark Theme Stylesheet */
+
+/* Root Colors */
+.root {
+    -fx-base: #1a1a1a;
+    -fx-background: #1a1a1a;
+    -fx-control-inner-background: #2a2a2a;
+    -fx-accent: #00bcd4;
+    -fx-default-button: #00bcd4;
+}
+
+/* Text Colors */
+.label {
+    -fx-text-fill: #ffffff;
+}
+
+/* Buttons */
+.button {
+    -fx-background-color: #3a3a3a;
+    -fx-text-fill: white;
+    -fx-background-radius: 6;
+    -fx-cursor: hand;
+    -fx-font-size: 13px;
+}
+
+.button:hover {
+    -fx-background-color: #4a4a4a;
+}
+
+.button:pressed {
+    -fx-background-color: #2a2a2a;
+}
+
+/* Primary Button */
+.button.primary {
+    -fx-background-color: #00bcd4;
+    -fx-text-fill: white;
+}
+
+.button.primary:hover {
+    -fx-background-color: #00acc1;
+}
+
+/* Text Fields */
+.text-field, .password-field {
+    -fx-background-color: #1a1a1a;
+    -fx-text-fill: #ffffff;
+    -fx-prompt-text-fill: #666666;
+    -fx-background-radius: 6;
+    -fx-border-color: #3a3a3a;
+    -fx-border-radius: 6;
+    -fx-border-width: 1;
+}
+
+.text-field:focused, .password-field:focused {
+    -fx-border-color: #00bcd4;
+}
+
+/* ScrollPane */
+.scroll-pane {
+    -fx-background-color: transparent;
+}
+
+.scroll-pane .viewport {
+    -fx-background-color: transparent;
+}
+
+/* ListView */
+.list-view {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+}
+
+.list-cell {
+    -fx-background-color: transparent;
+    -fx-text-fill: #ffffff;
+}
+
+.list-cell:selected {
+    -fx-background-color: #00bcd4;
+    -fx-text-fill: white;
+}
+
+.list-cell:hover {
+    -fx-background-color: #3a3a3a;
+}

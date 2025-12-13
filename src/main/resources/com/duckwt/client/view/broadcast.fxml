@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import java.lang.String?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.duckwt.client.controller.BroadcastController"
+            style="-fx-background-color: #F8F8F8;"> <top>
+    <HBox alignment="CENTER_LEFT" spacing="20"
+          style="-fx-background-color: #FFFFFF; -fx-padding: 15 25;
+                     -fx-border-color: #EAEAEA; -fx-border-width: 0 0 1 0;">
+        <Button fx:id="backButton" text="← Quay lại" onAction="#handleBack"
+                style="-fx-background-color: #EAEAEA; -fx-text-fill: #1A1A1A;
+                    -fx-font-size: 13px; -fx-background-radius: 6;
+                    -fx-padding: 8 15; -fx-cursor: hand;"/>
+        <VBox spacing="5">
+            <Label fx:id="streamTitleLabel" text="Stream Title"
+                   style="-fx-text-fill: #1A1A1A; -fx-font-size: 18px; -fx-font-weight: bold;"/>
+            <HBox spacing="15">
+                <Label fx:id="categoryLabel" text="Danh mục: Gaming"
+                       style="-fx-text-fill: #FF8C00; -fx-font-size: 13px; -fx-font-weight: bold;"/>
+                <Label fx:id="viewerCountLabel" text="👁 0 người xem"
+                       style="-fx-text-fill: #FF3B30; -fx-font-size: 13px; -fx-font-weight: bold;"/>
+                <Label fx:id="statusLabel" text="⚪ Chưa bắt đầu"
+                       style="-fx-text-fill: #646464; -fx-font-size: 13px; -fx-font-weight: bold;"/>
+            </HBox>
+        </VBox>
+
+        <Region HBox.hgrow="ALWAYS"/>
+
+        <HBox spacing="10">
+            <Button fx:id="startStreamButton" text="▶️ Bắt đầu phát sóng" onAction="#handleStartStream"
+                    prefHeight="40" style="-fx-background-color: #FF8C00; -fx-text-fill: white;
+                        -fx-font-size: 14px; -fx-font-weight: bold;
+                        -fx-background-radius: 6; -fx-padding: 0 20; -fx-cursor: hand;"/>
+
+            <Button fx:id="stopStreamButton" text="⏸ Tạm dừng" onAction="#handleStopStream"
+                    prefHeight="40" style="-fx-background-color: #FFAA00; -fx-text-fill: white;
+                        -fx-font-size: 14px; -fx-font-weight: bold;
+                        -fx-background-radius: 6; -fx-padding: 0 20; -fx-cursor: hand;"/>
+
+            <Button fx:id="endStreamButton" text="🛑 Kết thúc" onAction="#handleEndStream"
+                    prefHeight="40" style="-fx-background-color: #FF3B30; -fx-text-fill: white;
+                        -fx-font-size: 14px; -fx-font-weight: bold;
+                        -fx-background-radius: 6; -fx-padding: 0 20; -fx-cursor: hand;"/>
+        </HBox>
+    </HBox>
+</top>
+
+    <center>
+        <BorderPane>
+            <center>
+                <StackPane fx:id="previewPane"
+                           style="-fx-background-color: #000000; -fx-alignment: center;">
+                    <Label text="🎥 Preview"
+                           style="-fx-text-fill: #666666; -fx-font-size: 32px;"/>
+                </StackPane>
+            </center>
+
+            <right>
+                <VBox prefWidth="300" spacing="15"
+                      style="-fx-background-color: #FFFFFF; -fx-padding: 20;
+                             -fx-border-color: #EAEAEA; -fx-border-width: 0 0 0 1;">
+                    <Label text="⚙️ Cài đặt Stream"
+                           style="-fx-text-fill: #1A1A1A; -fx-font-size: 16px; -fx-font-weight: bold;"/>
+
+                    <Separator style="-fx-background-color: #EAEAEA;"/>
+
+                    <VBox spacing="8">
+                        <Label text="🎤 Audio"
+                               style="-fx-text-fill: #646464; -fx-font-size: 13px; -fx-font-weight: bold;"/>
+                        <CheckBox text="Bật micro" selected="true"
+                                  style="-fx-text-fill: #1A1A1A;"/>
+                        <CheckBox text="Bật âm thanh hệ thống" selected="true"
+                                  style="-fx-text-fill: #1A1A1A;"/>
+                    </VBox>
+
+                    <Separator style="-fx-background-color: #EAEAEA;"/>
+
+                    <VBox spacing="8">
+                        <Label text="🎬 Video"
+                               style="-fx-text-fill: #646464; -fx-font-size: 13px; -fx-font-weight: bold;"/>
+                        <ComboBox fx:id="screenCombo" promptText="Chọn màn hình" prefWidth="260"
+                                  style="-fx-background-color: #EAEAEA; -fx-text-fill: #1A1A1A;
+                                        -fx-background-radius: 6; -fx-border-color: #EAEAEA;"/>
+
+                        <ComboBox fx:id="qualityCombo" promptText="Chất lượng" prefWidth="260"
+                                  style="-fx-background-color: #EAEAEA; -fx-text-fill: #1A1A1A;
+                                        -fx-background-radius: 6; -fx-border-color: #EAEAEA;"/>
+                    </VBox>
+
+                    <Separator style="-fx-background-color: #EAEAEA;"/>
+
+                    <VBox spacing="8">
+                        <Label text="📊 Thống kê"
+                               style="-fx-text-fill: #646464; -fx-font-size: 13px; -fx-font-weight: bold;"/>
+                        <Label text="Thời lượng: 00:00:00"
+                               style="-fx-text-fill: #646464; -fx-font-size: 12px;"/>
+                        <Label text="Bitrate: 0 kbps"
+                               style="-fx-text-fill: #646464; -fx-font-size: 12px;"/>
+                        <Label text="FPS: 0"
+                               style="-fx-text-fill: #646464; -fx-font-size: 12px;"/>
+                    </VBox>
+
+                    <Region VBox.vgrow="ALWAYS"/>
+
+                    <VBox spacing="8">
+                        <Label text="💬 Chat"
+                               style="-fx-text-fill: #646464; -fx-font-size: 13px; -fx-font-weight: bold;"/>
+                        <ScrollPane fx:id="chatScrollPane" fitToWidth="true" prefHeight="200"
+                                    style="-fx-background: #F8F8F8; -fx-background-color: #F8F8F8;
+                                          -fx-background-radius: 6;">
+                            <VBox fx:id="chatMessagesBox" spacing="5" style="-fx-padding: 8;"/>
+                        </ScrollPane>
+                        <TextField fx:id="chatInput" promptText="Nhập tin nhắn..." onAction="#handleSendMessage"
+                                   style="-fx-background-color: #EAEAEA; -fx-text-fill: #1A1A1A;
+                                         -fx-prompt-text-fill: #999999; -fx-background-radius: 6;
+                                         -fx-padding: 8;"/>
+                    </VBox>
+                </VBox>
+            </right>
+        </BorderPane>
+    </center>
+</BorderPane>

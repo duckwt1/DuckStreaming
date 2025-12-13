@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.duckwt.client.controller.GoLiveDialogController"
+      spacing="15" style="-fx-background-color: #FFFFFF; -fx-padding: 30;">
+    <Label text="Tạo Stream Mới"
+           style="-fx-text-fill: #1A1A1A; -fx-font-size: 24px; -fx-font-weight: bold;"/>
+    <Label fx:id="messageLabel" textFill="#FF5757" wrapText="true"
+           style="-fx-font-size: 13px;" visible="false"/>
+    <VBox spacing="8">
+        <Label text="Tiêu đề stream"
+               style="-fx-text-fill: #646464; -fx-font-size: 12px; -fx-font-weight: bold;"/>
+        <TextField fx:id="titleField" promptText="Nhập tiêu đề stream"
+                   prefHeight="45" style="-fx-background-color: #FFFFFF;
+                   -fx-text-fill: #1A1A1A; -fx-prompt-text-fill: #999999;
+                   -fx-background-radius: 6; -fx-padding: 0 15 0 15;
+                   -fx-font-size: 14px; -fx-border-color: #EAEAEA;
+                   -fx-border-radius: 6; -fx-border-width: 1;"/>
+    </VBox>
+
+    <VBox spacing="8">
+        <Label text="Mô tả"
+               style="-fx-text-fill: #646464; -fx-font-size: 12px; -fx-font-weight: bold;"/>
+        <TextArea fx:id="descriptionArea" promptText="Mô tả stream của bạn..."
+                  prefHeight="100" wrapText="true"
+                  style="-fx-background-color: #FFFFFF;
+                  -fx-text-fill: #1A1A1A; -fx-prompt-text-fill: #999999;
+                  -fx-background-radius: 6; -fx-padding: 10 15;
+                  -fx-font-size: 14px; -fx-border-color: #EAEAEA;
+                  -fx-border-radius: 6; -fx-border-width: 1;"/>
+    </VBox>
+
+    <VBox spacing="8">
+        <Label text="Danh mục"
+               style="-fx-text-fill: #646464; -fx-font-size: 12px; -fx-font-weight: bold;"/>
+        <ComboBox fx:id="categoryCombo" prefHeight="45" maxWidth="Infinity"
+                  style="-fx-background-color: #FFFFFF;
+                  -fx-text-fill: #1A1A1A; -fx-background-radius: 6;
+                  -fx-border-color: #EAEAEA; -fx-border-radius: 6; -fx-border-width: 1;"/>
+    </VBox>
+
+    <Region VBox.vgrow="NEVER" prefHeight="10"/>
+
+    <HBox spacing="10" alignment="CENTER">
+        <Button fx:id="createButton" text="Tạo Stream" onAction="#handleCreate"
+                prefHeight="45" prefWidth="150"
+                style="-fx-background-color: #FF8C00; -fx-text-fill: white;
+                -fx-font-size: 14px; -fx-font-weight: bold;
+                -fx-background-radius: 6; -fx-cursor: hand;"/>
+        <Button fx:id="cancelButton" text="Hủy" onAction="#handleCancel"
+                prefHeight="45" prefWidth="100"
+                style="-fx-background-color: #EAEAEA; -fx-text-fill: #1A1A1A;
+                -fx-font-size: 14px; -fx-background-radius: 6; -fx-cursor: hand;"/>
+    </HBox>
+</VBox>
