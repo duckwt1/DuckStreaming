@@ -6,8 +6,10 @@ import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 import okhttp3.*;
 
+import java.io.File;
 import java.io.IOException;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 
 /**
@@ -286,6 +288,41 @@ public class ApiClient {
                 }
             } catch (IOException e) {
                 throw new RuntimeException("Error: " + e.getMessage(), e);
+            }
+        });
+    }
+    
+    /**
+     * Upload thumbnail for stream
+     */
+    public CompletableFuture<String> uploadThumbnail(Long streamId, File imageFile) {
+        return CompletableFuture.supplyAsync(() -> {
+            try {
+                // Build multipart request
+                RequestBody fileBody = RequestBody.create(imageFile, MediaType.parse("image/*"));
+                
+                MultipartBody requestBody = new MultipartBody.Builder()
+                    .setType(MultipartBody.FORM)
+                    .addFormDataPart("thumbnail", imageFile.getName(), fileBody)
+                    .build();
+                
+                Request request = new Request.Builder()
+                    .url(BASE_URL + "/streams/" + streamId + "/thumbnail")
+                    .post(requestBody)
+                    .build();
+                
+                try (Response response = client.newCall(request).execute()) {
+                    if (response.isSuccessful() && response.body() != null) {
+                        String responseBody = response.body().string();
+                        // Parse JSON response to get thumbnailUrl
+                        @SuppressWarnings("unchecked")
+                        Map<String, String> result = gson.fromJson(responseBody, Map.class);
+                        return result.get("thumbnailUrl");
+                    }
+                    throw new RuntimeException("Failed to upload thumbnail: " + response.code());
+                }
+            } catch (IOException e) {
+                throw new RuntimeException("Error uploading thumbnail: " + e.getMessage(), e);
             }
         });
     }

@@ -219,10 +219,47 @@ public class HomeController {
         card.setPrefSize(280, 200);
         card.setStyle("-fx-background-color: #2a2a2a; -fx-background-radius: 8; -fx-padding: 15; -fx-cursor: hand;");
         
-        // Thumbnail placeholder
+        // Thumbnail with image
         StackPane thumbnail = new StackPane();
         thumbnail.setPrefSize(250, 140);
         thumbnail.setStyle("-fx-background-color: #1a1a1a; -fx-background-radius: 6;");
+        
+        // Load thumbnail image if available
+        if (stream.getThumbnailUrl() != null && !stream.getThumbnailUrl().isEmpty()) {
+            try {
+                String imageUrl = AppConfig.API_BASE_URL.replace("/api", "") + stream.getThumbnailUrl();
+                System.out.println("🖼️ Loading thumbnail: " + imageUrl);
+                javafx.scene.image.Image image = new javafx.scene.image.Image(imageUrl, true);
+                
+                // Add error handler
+                image.errorProperty().addListener((observable, oldValue, newValue) -> {
+                    if (newValue) {
+                        System.err.println("❌ Image load failed for: " + imageUrl);
+                        System.err.println("   Exception: " + image.getException());
+                    }
+                });
+                
+                // Add progress listener
+                image.progressProperty().addListener((observable, oldValue, newValue) -> {
+                    System.out.println("📊 Image load progress: " + (newValue.doubleValue() * 100) + "%");
+                });
+                
+                javafx.scene.image.ImageView imageView = new javafx.scene.image.ImageView(image);
+                imageView.setFitWidth(250);
+                imageView.setFitHeight(140);
+                imageView.setPreserveRatio(false);
+                imageView.setStyle("-fx-background-radius: 6;");
+                
+                // Add to thumbnail FIRST (before LIVE labels)
+                thumbnail.getChildren().add(0, imageView);
+            } catch (Exception e) {
+                // Fallback to placeholder if image fails to load
+                System.err.println("❌ Failed to load thumbnail: " + e.getMessage());
+                e.printStackTrace();
+            }
+        } else {
+            System.out.println("ℹ️ Stream " + stream.getId() + " has no thumbnail");
+        }
         
         Label liveLabel = new Label("🔴 LIVE");
         liveLabel.setStyle("-fx-background-color: #ff4444; -fx-text-fill: white; " +

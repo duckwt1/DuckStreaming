@@ -16,7 +16,7 @@ public class AppConfig {
     // ========================================
     // THAY IP NÀY CHO ĐÚNG VỚI MÁY BACKEND
     // ========================================
-    private static final String SERVER_IP = "localhost"; // ← Sửa thành IP thật nếu dùng LAN
+    private static final String SERVER_IP = "192.168.56.1"; // ← Sửa thành IP thật nếu dùng LAN
     // Ví dụ: "192.168.1.100"
     
     private static final String SERVER_PORT = "8080";

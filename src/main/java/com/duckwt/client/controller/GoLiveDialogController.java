@@ -7,8 +7,13 @@ import com.duckwt.client.service.ApiClient;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
+import javafx.scene.layout.StackPane;
+import javafx.stage.FileChooser;
 import javafx.stage.Stage;
 
+import java.io.File;
 import java.io.IOException;
 import java.util.List;
 import java.util.function.Consumer;
@@ -23,12 +28,16 @@ public class GoLiveDialogController {
     @FXML private ComboBox<String> categoryCombo;
     @FXML private Button createButton;
     @FXML private Button cancelButton;
+    @FXML private Button selectThumbnailButton;
     @FXML private Label messageLabel;
+    @FXML private Label thumbnailLabel;
+    @FXML private StackPane thumbnailPreview;
     
     private final ApiClient apiClient = ApiClient.getInstance();
     private Stage dialogStage;
     private Consumer<StreamInfo> onSuccess;
     private List<Category> categories;
+    private File selectedThumbnail;
     
     @FXML
     private void initialize() {
@@ -61,6 +70,37 @@ public class GoLiveDialogController {
                 });
                 return null;
             });
+    }
+    
+    @FXML
+    private void handleSelectThumbnail() {
+        FileChooser fileChooser = new FileChooser();
+        fileChooser.setTitle("Ảnh thumbnail cho stream");
+        fileChooser.getExtensionFilters().addAll(
+            new FileChooser.ExtensionFilter("Images", "*.jpg", "*.jpeg", "*.png", "*.gif")
+        );
+        
+        File file = fileChooser.showOpenDialog(dialogStage);
+        if (file != null) {
+            selectedThumbnail = file;
+            thumbnailLabel.setText(file.getName());
+            thumbnailLabel.setStyle("-fx-text-fill: #4caf50; -fx-font-size: 12px;");
+            
+            // Show preview
+            try {
+                Image image = new Image(file.toURI().toString());
+                ImageView imageView = new ImageView(image);
+                imageView.setPreserveRatio(true);
+                imageView.setFitWidth(200);
+                imageView.setFitHeight(120);
+                
+                thumbnailPreview.getChildren().clear();
+                thumbnailPreview.getChildren().add(imageView);
+                thumbnailPreview.setVisible(true);
+            } catch (Exception e) {
+                showError("Ảnh không hợp lệ!");
+            }
+        }
     }
     
     @FXML
@@ -98,6 +138,20 @@ public class GoLiveDialogController {
         
         // Create stream
         apiClient.createStream(title, description, category.getId())
+            .thenCompose(streamInfo -> {
+                // Upload thumbnail if selected
+                if (selectedThumbnail != null) {
+                    System.out.println("📷 Uploading thumbnail for stream " + streamInfo.getId());
+                    return apiClient.uploadThumbnail(streamInfo.getId(), selectedThumbnail)
+                        .thenApply(thumbnailUrl -> {
+                            System.out.println("✅ Thumbnail uploaded: " + thumbnailUrl);
+                            streamInfo.setThumbnailUrl(thumbnailUrl);
+                            return streamInfo;
+                        });
+                } else {
+                    return java.util.concurrent.CompletableFuture.completedFuture(streamInfo);
+                }
+            })
             .thenAccept(streamInfo -> Platform.runLater(() -> {
                 showSuccess("Tạo stream thành công! Đang chuyển...");
                 
@@ -125,10 +179,11 @@ public class GoLiveDialogController {
             }))
             .exceptionally(throwable -> {
                 Platform.runLater(() -> {
-                    showError("Lỗi tạo stream: " + throwable.getMessage());
+                    showError("Đã có lỗi: " + throwable.getMessage());
                     createButton.setDisable(false);
                     createButton.setText("Tạo Stream");
                 });
+                throwable.printStackTrace();
                 return null;
             });
     }
