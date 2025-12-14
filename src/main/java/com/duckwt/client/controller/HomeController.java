@@ -6,6 +6,7 @@ import com.duckwt.client.model.Category;
 import com.duckwt.client.model.StreamInfo;
 import com.duckwt.client.service.ApiClient;
 import com.duckwt.client.streaming.StreamListUpdater;
+import com.duckwt.client.streaming.NotificationClient;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -36,6 +37,7 @@ public class HomeController {
     private List<StreamInfo> currentStreams;
     private List<Category> categories;
     private StreamListUpdater streamUpdater; // WebSocket for real-time updates
+    private NotificationClient notificationClient; // WebSocket for notifications
     
     @FXML
     private void initialize() {
@@ -52,6 +54,9 @@ public class HomeController {
         
         // Connect WebSocket for real-time updates (replaces polling!)
         connectStreamUpdates();
+        
+        // Connect notifications
+        connectNotifications();
         
         // Setup category selection
         categoryListView.getSelectionModel().selectedItemProperty().addListener(
@@ -81,6 +86,36 @@ public class HomeController {
                 System.err.println("💡 Falling back to manual refresh");
             }
         }).start();
+    }
+    
+    private void connectNotifications() {
+        if (apiClient.getCurrentUser() == null) return;
+        
+        notificationClient = new NotificationClient();
+        notificationClient.setOnNotificationReceived(notification -> {
+            if ("STREAMER_LIVE".equals(notification.getType())) {
+                showNotification(notification.getStreamerName() + " is now live!", notification.getStreamTitle());
+                loadStreams(); // Refresh stream list
+            }
+        });
+        
+        new Thread(() -> {
+            try {
+                notificationClient.connect(apiClient.getCurrentUser().getId(), AppConfig.WS_BASE_URL);
+            } catch (Exception e) {
+                System.err.println("⚠️ Failed to connect notifications: " + e.getMessage());
+            }
+        }).start();
+    }
+    
+    private void showNotification(String title, String message) {
+        Platform.runLater(() -> {
+            Alert alert = new Alert(Alert.AlertType.INFORMATION);
+            alert.setTitle("🔔 Notification");
+            alert.setHeaderText(title);
+            alert.setContentText(message);
+            alert.show();
+        });
     }
     
     @FXML

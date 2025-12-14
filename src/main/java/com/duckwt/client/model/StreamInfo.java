@@ -1,5 +1,6 @@
 package com.duckwt.client.model;
 
+import com.google.gson.annotations.SerializedName;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -12,7 +13,10 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class StreamInfo {
     private Long id;
-    private Long streamerId;
+    
+    @SerializedName("userId")  // Backend trả về "userId"
+    private Long streamerId;   // Client gọi là "streamerId"
+    
     private String streamerUsername;
     private String streamerDisplayName;
     private String title;

@@ -37,8 +37,10 @@ public class StreamViewerController {
     @FXML private VBox chatMessagesBox;
     @FXML private ScrollPane chatScrollPane;
     @FXML private TextField chatInput;
+    @FXML private Button followButton;
     
     private StreamInfo stream;
+    private boolean isFollowing = false;
     private StreamViewer streamViewer;
     private ChatClient chatClient;
     private ImageView videoView;
@@ -46,7 +48,9 @@ public class StreamViewerController {
     
     public void setStream(StreamInfo stream) {
         this.stream = stream;
+        System.out.println("📺 Setting stream: ID=" + stream.getId() + ", Streamer=" + stream.getStreamerId());
         updateUI();
+        checkFollowStatus();
         connectToStream();
         connectToChat();
     }
@@ -174,6 +178,80 @@ public class StreamViewerController {
         systemLabel.setPadding(new Insets(5));
         
         chatMessagesBox.getChildren().add(systemLabel);
+    }
+    
+    private void checkFollowStatus() {
+        System.out.println("🔍 Checking follow status: stream=" + (stream != null ? stream.getId() : "null") + ", currentUser=" + (apiClient.getCurrentUser() != null ? apiClient.getCurrentUser().getId() : "null"));
+        if (stream != null && apiClient.getCurrentUser() != null) {
+            apiClient.isFollowing(stream.getStreamerId())
+                .thenAccept(following -> {
+                    isFollowing = following;
+                    System.out.println("✅ Follow status: " + (following ? "Following" : "Not following"));
+                    javafx.application.Platform.runLater(() -> updateFollowButton());
+                });
+        } else {
+            System.out.println("⚠️ Cannot check follow status - missing data");
+        }
+    }
+    
+    private void updateFollowButton() {
+        System.out.println("🔄 Updating follow button: button=" + (followButton != null ? "exists" : "null") + ", isFollowing=" + isFollowing);
+        if (followButton != null) {
+            if (isFollowing) {
+                followButton.setText("♥ Following");
+                followButton.setStyle("-fx-background-color: #4caf50; -fx-text-fill: white; -fx-font-size: 13px; -fx-background-radius: 6; -fx-padding: 0 20; -fx-cursor: hand;");
+            } else {
+                followButton.setText("💙 Follow");
+                followButton.setStyle("-fx-background-color: #FF8C00; -fx-text-fill: white; -fx-font-size: 13px; -fx-background-radius: 6; -fx-padding: 0 20; -fx-cursor: hand;");
+            }
+        } else {
+            System.out.println("⚠️ Follow button is null!");
+        }
+    }
+    
+    @FXML
+    private void handleFollow() {
+        System.out.println("💙 Follow button clicked!");
+        if (stream == null || apiClient.getCurrentUser() == null) {
+            System.out.println("⚠️ Cannot follow: stream=" + (stream != null) + ", currentUser=" + (apiClient.getCurrentUser() != null));
+            return;
+        }
+        
+        followButton.setDisable(true);
+        
+        if (isFollowing) {
+            // Unfollow
+            apiClient.unfollowUser(stream.getStreamerId())
+                .thenAccept(v -> {
+                    isFollowing = false;
+                    javafx.application.Platform.runLater(() -> {
+                        updateFollowButton();
+                        followButton.setDisable(false);
+                    });
+                })
+                .exceptionally(throwable -> {
+                    javafx.application.Platform.runLater(() -> {
+                        followButton.setDisable(false);
+                    });
+                    return null;
+                });
+        } else {
+            // Follow
+            apiClient.followUser(stream.getStreamerId())
+                .thenAccept(v -> {
+                    isFollowing = true;
+                    javafx.application.Platform.runLater(() -> {
+                        updateFollowButton();
+                        followButton.setDisable(false);
+                    });
+                })
+                .exceptionally(throwable -> {
+                    javafx.application.Platform.runLater(() -> {
+                        followButton.setDisable(false);
+                    });
+                    return null;
+                });
+        }
     }
     
     @FXML

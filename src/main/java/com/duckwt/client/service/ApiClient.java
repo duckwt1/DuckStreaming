@@ -138,8 +138,13 @@ public class ApiClient {
                 try (Response response = client.newCall(request).execute()) {
                     if (response.isSuccessful() && response.body() != null) {
                         String responseBody = response.body().string();
-                        return gson.fromJson(responseBody, 
+                        System.out.println("📡 Live streams API response: " + responseBody.substring(0, Math.min(500, responseBody.length())));
+                        List<StreamInfo> streams = gson.fromJson(responseBody, 
                             new TypeToken<List<StreamInfo>>(){}.getType());
+                        if (!streams.isEmpty()) {
+                            System.out.println("🔍 First stream: ID=" + streams.get(0).getId() + ", StreamerId=" + streams.get(0).getStreamerId());
+                        }
+                        return streams;
                     } else {
                         throw new RuntimeException("Failed to fetch streams: " + response.code());
                     }
@@ -333,6 +338,129 @@ public class ApiClient {
     public void logout() {
         this.authToken = null;
         this.currentUser = null;
+    }
+    
+    /**
+     * Follow a user
+     */
+    public CompletableFuture<Void> followUser(Long streamerId) {
+        return CompletableFuture.supplyAsync(() -> {
+            try {
+                if (currentUser == null) throw new RuntimeException("Not logged in");
+                
+                HttpUrl url = HttpUrl.parse(BASE_URL + "/follows").newBuilder()
+                    .addQueryParameter("followerId", currentUser.getId().toString())
+                    .addQueryParameter("followingId", streamerId.toString())
+                    .build();
+                
+                System.out.println("🔍 Follow URL: " + url);
+                
+                Request request = new Request.Builder()
+                    .url(url)
+                    .post(RequestBody.create("", null))
+                    .build();
+                
+                try (Response response = client.newCall(request).execute()) {
+                    if (response.isSuccessful()) {
+                        System.out.println("✅ Followed user " + streamerId);
+                        return null;
+                    }
+                    throw new RuntimeException("Failed to follow: " + response.code());
+                }
+            } catch (IOException e) {
+                throw new RuntimeException("Error: " + e.getMessage(), e);
+            }
+        });
+    }
+    
+    /**
+     * Unfollow a user
+     */
+    public CompletableFuture<Void> unfollowUser(Long streamerId) {
+        return CompletableFuture.supplyAsync(() -> {
+            try {
+                if (currentUser == null) throw new RuntimeException("Not logged in");
+                
+                HttpUrl url = HttpUrl.parse(BASE_URL + "/follows").newBuilder()
+                    .addQueryParameter("followerId", currentUser.getId().toString())
+                    .addQueryParameter("followingId", streamerId.toString())
+                    .build();
+                
+                Request request = new Request.Builder()
+                    .url(url)
+                    .delete()
+                    .build();
+                
+                try (Response response = client.newCall(request).execute()) {
+                    if (response.isSuccessful()) {
+                        System.out.println("✅ Unfollowed user " + streamerId);
+                        return null;
+                    }
+                    throw new RuntimeException("Failed to unfollow: " + response.code());
+                }
+            } catch (IOException e) {
+                throw new RuntimeException("Error: " + e.getMessage(), e);
+            }
+        });
+    }
+    
+    /**
+     * Check if following a user
+     */
+    public CompletableFuture<Boolean> isFollowing(Long streamerId) {
+        return CompletableFuture.supplyAsync(() -> {
+            try {
+                if (currentUser == null) return false;
+                
+                HttpUrl url = HttpUrl.parse(BASE_URL + "/follows/check").newBuilder()
+                    .addQueryParameter("followerId", currentUser.getId().toString())
+                    .addQueryParameter("followingId", streamerId.toString())
+                    .build();
+                
+                Request request = new Request.Builder()
+                    .url(url)
+                    .get()
+                    .build();
+                
+                try (Response response = client.newCall(request).execute()) {
+                    if (response.isSuccessful() && response.body() != null) {
+                        return gson.fromJson(response.body().string(), Boolean.class);
+                    }
+                    return false;
+                }
+            } catch (IOException e) {
+                System.err.println("Error checking follow status: " + e.getMessage());
+                return false;
+            }
+        });
+    }
+    
+    /**
+     * Get list of users following (streams from followed users)
+     */
+    public CompletableFuture<List<StreamInfo>> getFollowingStreams() {
+        return CompletableFuture.supplyAsync(() -> {
+            try {
+                if (currentUser == null) throw new RuntimeException("Not logged in");
+                
+                // Get list of following users
+                Request request = new Request.Builder()
+                    .url(BASE_URL + "/follows/following/" + currentUser.getId())
+                    .get()
+                    .build();
+                
+                try (Response response = client.newCall(request).execute()) {
+                    if (response.isSuccessful() && response.body() != null) {
+                        // For now, return live streams filtered by following
+                        // In production, you'd get user IDs from follows then filter streams
+                        return getLiveStreams().join();
+                    }
+                    throw new RuntimeException("Failed to get following: " + response.code());
+                }
+            } catch (IOException e) {
+                throw new RuntimeException("Error: " + e.getMessage(), e);
+            }
+        });
     }
     
     // Getters
