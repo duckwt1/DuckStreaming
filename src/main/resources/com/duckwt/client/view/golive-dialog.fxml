@@ -43,6 +43,24 @@
                   -fx-border-color: #EAEAEA; -fx-border-radius: 6; -fx-border-width: 1;"/>
     </VBox>
 
+    <VBox spacing="8">
+        <Label text="Thumbnail (Ảnh đại diện)"
+               style="-fx-text-fill: #646464; -fx-font-size: 12px; -fx-font-weight: bold;"/>
+        <HBox spacing="10" alignment="CENTER_LEFT">
+            <Button fx:id="selectThumbnailButton" text="📷 Chọn ảnh" onAction="#handleSelectThumbnail"
+                    prefHeight="35"
+                    style="-fx-background-color: #EAEAEA; -fx-text-fill: #1A1A1A;
+                    -fx-font-size: 13px; -fx-background-radius: 6; -fx-cursor: hand;"/>
+            <Label fx:id="thumbnailLabel" text="Chưa chọn ảnh"
+                   style="-fx-text-fill: #999999; -fx-font-size: 12px;"/>
+        </HBox>
+        <StackPane fx:id="thumbnailPreview" prefHeight="120" maxWidth="200"
+                   style="-fx-background-color: #F5F5F5; -fx-background-radius: 6; -fx-border-color: #EAEAEA; -fx-border-radius: 6; -fx-border-width: 1;"
+                   visible="false">
+            <!-- Preview image will be added here -->
+        </StackPane>
+    </VBox>
+
     <Region VBox.vgrow="NEVER" prefHeight="10"/>
 
     <HBox spacing="10" alignment="CENTER">

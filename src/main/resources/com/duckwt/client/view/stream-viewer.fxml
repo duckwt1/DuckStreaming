@@ -28,6 +28,14 @@
                        style="-fx-text-fill: #646464; -fx-font-size: 13px; -fx-font-weight: bold;"/>
             </HBox>
         </VBox>
+        
+        <Region HBox.hgrow="ALWAYS"/>
+        
+        <Button fx:id="followButton" text="💙 Follow" onAction="#handleFollow"
+                prefHeight="35"
+                style="-fx-background-color: #FF8C00; -fx-text-fill: white;
+                -fx-font-size: 13px; -fx-background-radius: 6;
+                -fx-padding: 0 20; -fx-cursor: hand;"/>
     </HBox>
 </top>
 
